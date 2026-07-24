@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  password: ""
+  database: file_transfer
+
+storage:
+  files_dir: ./files
+  images_dir: ./images
+
+auth:
+  password: "请在本地修改"
