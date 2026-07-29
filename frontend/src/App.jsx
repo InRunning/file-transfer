@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Check,
+  Copy,
   Download,
   File as FileIcon,
   FileText,
@@ -374,6 +376,24 @@ function MessageStream({ files, ownedIds, textPreviews, token, onDownload, onDel
 
 function TransferMessage({ file, mine, text, token, onDownload, onDelete }) {
   const textMessage = canPreviewText(file) && text !== undefined
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 1500)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
+  async function handleCopyText() {
+    if (!textMessage) return
+
+    try {
+      await copyTextToClipboard(text ?? '')
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <article className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
@@ -393,6 +413,14 @@ function TransferMessage({ file, mine, text, token, onDownload, onDelete }) {
           <time>{formatMessageDate(file.created_at)}</time>
           {textMessage && (
             <>
+              <button
+                className={`btn btn-ghost btn-xs h-6 min-h-0 px-1 ${copied ? 'text-success' : ''}`}
+                title={copied ? '已复制' : '复制文本'}
+                aria-label={copied ? '已复制' : '复制文本'}
+                onClick={handleCopyText}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
               <button className="btn btn-ghost btn-xs h-6 min-h-0 px-1" title="下载" onClick={() => onDownload(file)}>
                 <Download className="h-3.5 w-3.5" />
               </button>
@@ -653,6 +681,30 @@ function isTextFile(file) {
 
 function canPreviewText(file) {
   return isTextFile(file) && file.size <= TEXT_PREVIEW_LIMIT
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.readOnly = true
+  textarea.style.position = 'fixed'
+  textarea.style.top = '-9999px'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.focus()
+  textarea.select()
+
+  const copied = document.execCommand('copy')
+  textarea.remove()
+
+  if (!copied) {
+    throw new Error('复制失败')
+  }
 }
 
 function formatSize(size) {
