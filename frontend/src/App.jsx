@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Download,
-  File,
+  File as FileIcon,
   FileText,
   FolderOpen,
   Image,
@@ -437,7 +437,7 @@ function FileBubble({ file, token, onDownload, onDelete }) {
           ) : isTextFile(file) ? (
             <FileText className="h-5 w-5 text-base-content/60" />
           ) : (
-            <File className="h-5 w-5 text-base-content/60" />
+            <FileIcon className="h-5 w-5 text-base-content/60" />
           )}
         </div>
         <div className="min-w-0 flex-1">
