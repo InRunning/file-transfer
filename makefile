@@ -4,7 +4,6 @@ export PATH := /usr/local/go/bin:$(PATH)
 DEPLOY_BRANCH ?= main
 BACKEND_SERVICE ?= file-transfer.service
 BACKEND_PORT ?= 18293
-FRONTEND_PORT ?= 18292
 
 .PHONY: deploy
 deploy:
@@ -15,6 +14,7 @@ deploy:
 	cd frontend; \
 	npm ci --no-audit --no-fund; \
 	npm run build; \
+	test -f dist/index.html; \
 	cd ..; \
 	echo "[deploy] building backend"; \
 	mkdir -p backend/bin; \
@@ -26,6 +26,5 @@ deploy:
 	systemctl restart "$(BACKEND_SERVICE)"; \
 	echo "[deploy] checking health"; \
 	curl -fsS --retry 10 --retry-delay 1 "http://127.0.0.1:$(BACKEND_PORT)/health" >/dev/null; \
-	curl -fsSI --retry 10 --retry-delay 1 "http://127.0.0.1:$(FRONTEND_PORT)/" >/dev/null; \
 	systemctl is-active --quiet "$(BACKEND_SERVICE)"; \
 	echo "[deploy] ok"
