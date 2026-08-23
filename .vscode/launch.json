@@ -2,22 +2,22 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "后端：Go API",
+      "name": "Backend: Go Server",
       "type": "go",
       "request": "launch",
       "mode": "debug",
       "program": "${workspaceFolder}/backend/cmd/server",
       "cwd": "${workspaceFolder}/backend",
-      "dlvFlags": [
-        "--check-go-version=false"
-      ],
       "args": [
         "-config",
         "${workspaceFolder}/local.yaml"
-      ]
+      ],
+      "env": {
+        "GIN_MODE": "debug"
+      }
     },
     {
-      "name": "前端：Vite",
+      "name": "Frontend: Vite Dev Server",
       "type": "node-terminal",
       "request": "launch",
       "command": "npm run dev",
@@ -25,14 +25,22 @@
       "env": {
         "FILE_TRANSFER_API": "http://127.0.0.1:8080"
       }
+    },
+    {
+      "name": "Frontend: Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/frontend/src",
+      "sourceMaps": true
     }
   ],
   "compounds": [
     {
-      "name": "启动项目：后端 + 前端",
+      "name": "Full Stack: Backend + Frontend",
       "configurations": [
-        "后端：Go API",
-        "前端：Vite"
+        "Backend: Go Server",
+        "Frontend: Vite Dev Server"
       ],
       "stopAll": true
     }

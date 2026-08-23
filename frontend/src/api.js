@@ -84,6 +84,19 @@ export async function downloadFile(file, token) {
   URL.revokeObjectURL(url)
 }
 
+export async function fetchFileText(id, token) {
+  const response = await fetch(`/api/files/${id}/download`, {
+    headers: authHeaders(token)
+  })
+
+  if (!response.ok) {
+    const payload = await safeJson(response)
+    throw new Error(payload.error || '读取文本失败')
+  }
+
+  return response.text()
+}
+
 export async function deleteFile(id, token) {
   const response = await fetch(`/api/files/${id}`, {
     method: 'DELETE',
