@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "后端：Go API",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/backend/cmd/server",
+      "cwd": "${workspaceFolder}/backend",
+      "dlvFlags": [
+        "--check-go-version=false"
+      ],
+      "args": [
+        "-config",
+        "${workspaceFolder}/local.yaml"
+      ]
+    },
+    {
+      "name": "前端：Vite",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/frontend",
+      "env": {
+        "FILE_TRANSFER_API": "http://127.0.0.1:8080"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "启动项目：后端 + 前端",
+      "configurations": [
+        "后端：Go API",
+        "前端：Vite"
+      ],
+      "stopAll": true
+    }
+  ]
+}
